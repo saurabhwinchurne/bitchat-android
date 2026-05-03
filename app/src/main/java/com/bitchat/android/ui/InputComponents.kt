@@ -188,65 +188,70 @@ fun MessageInput(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         // Text input with placeholder OR visualizer when recording
-        Box(
-            modifier = Modifier.weight(1f)
+        Surface(
+            modifier = Modifier.weight(1f),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = colorScheme.surfaceContainerHighest,
+            contentColor = colorScheme.onSurface
         ) {
-            // Always keep the text field mounted to retain focus and avoid IME collapse
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                textStyle = MaterialTheme.typography.bodyMedium.copy(
-                    color = colorScheme.primary,
-                    fontFamily = FontFamily.Monospace
-                ),
-                cursorBrush = SolidColor(if (isRecording) Color.Transparent else colorScheme.primary),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = { 
-                    if (hasText) onSend() // Only send if there's text
-                }),
-                visualTransformation = CombinedVisualTransformation(
-                    listOf(SlashCommandVisualTransformation(), MentionVisualTransformation())
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester)
-                    .onFocusChanged { focusState ->
-                        isFocused.value = focusState.isFocused
-                    }
-            )
-
-            // Show placeholder when there's no text and not recording
-            if (value.text.isEmpty() && !isRecording) {
-                Text(
-                    text = stringResource(R.string.type_a_message_placeholder),
-                    style = MaterialTheme.typography.bodyMedium.copy(
+            Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+                // Always keep the text field mounted to retain focus and avoid IME collapse
+                BasicTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        color = colorScheme.primary,
                         fontFamily = FontFamily.Monospace
                     ),
-                    color = colorScheme.onSurface.copy(alpha = 0.5f), // Muted grey
-                    modifier = Modifier.fillMaxWidth()
+                    cursorBrush = SolidColor(if (isRecording) Color.Transparent else colorScheme.primary),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = { 
+                        if (hasText) onSend() // Only send if there's text
+                    }),
+                    visualTransformation = CombinedVisualTransformation(
+                        listOf(SlashCommandVisualTransformation(), MentionVisualTransformation())
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester)
+                        .onFocusChanged { focusState ->
+                            isFocused.value = focusState.isFocused
+                        }
                 )
-            }
 
-            // Overlay the real-time scrolling waveform while recording
-            if (isRecording) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    RealtimeScrollingWaveform(
-                        modifier = Modifier.weight(1f).height(32.dp),
-                        amplitudeNorm = normalizeAmplitudeSample(amplitude)
-                    )
-                    Spacer(Modifier.width(20.dp))
-                    val secs = (elapsedMs / 1000).toInt()
-                    val mm = secs / 60
-                    val ss = secs % 60
-                    val maxSecs = 10 // 10 second max recording time
-                    val maxMm = maxSecs / 60
-                    val maxSs = maxSecs % 60
+                // Show placeholder when there's no text and not recording
+                if (value.text.isEmpty() && !isRecording) {
                     Text(
-                        text = String.format("%02d:%02d / %02d:%02d", mm, ss, maxMm, maxSs),
-                        fontFamily = FontFamily.Monospace,
-                        color = colorScheme.primary,
-                        fontSize = (BASE_FONT_SIZE - 4).sp
+                        text = stringResource(R.string.type_a_message_placeholder),
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontFamily = FontFamily.Monospace
+                        ),
+                        color = colorScheme.onSurface.copy(alpha = 0.5f), // Muted grey
+                        modifier = Modifier.fillMaxWidth()
                     )
+                }
+
+                // Overlay the real-time scrolling waveform while recording
+                if (isRecording) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        RealtimeScrollingWaveform(
+                            modifier = Modifier.weight(1f).height(32.dp),
+                            amplitudeNorm = normalizeAmplitudeSample(amplitude)
+                        )
+                        Spacer(Modifier.width(20.dp))
+                        val secs = (elapsedMs / 1000).toInt()
+                        val mm = secs / 60
+                        val ss = secs % 60
+                        val maxSecs = 10 // 10 second max recording time
+                        val maxMm = maxSecs / 60
+                        val maxSs = maxSecs % 60
+                        Text(
+                            text = String.format("%02d:%02d / %02d:%02d", mm, ss, maxMm, maxSs),
+                            fontFamily = FontFamily.Monospace,
+                            color = colorScheme.primary,
+                            fontSize = (BASE_FONT_SIZE - 4).sp
+                        )
+                    }
                 }
             }
         }

@@ -159,22 +159,34 @@ fun MessageItem(
             ) {
                 // Provide a small end padding for own private messages so overlay doesn't cover text
                 val endPad = if (message.isPrivate && message.sender == currentUserNickname) 16.dp else 0.dp
-                // Create a custom layout that combines selectable text with clickable nickname areas
-                MessageTextWithClickableNicknames(
-                    message = message,
-                    messages = messages,
-                    currentUserNickname = currentUserNickname,
-                    meshService = meshService,
-                    colorScheme = colorScheme,
-                    timeFormatter = timeFormatter,
-                    onNicknameClick = onNicknameClick,
-                    onMessageLongPress = onMessageLongPress,
-                    onCancelTransfer = onCancelTransfer,
-                    onImageClick = onImageClick,
+                // Determine if this message was sent by self
+                val isSelf = message.senderPeerID == meshService.myPeerID || 
+                             message.sender == currentUserNickname ||
+                             message.sender.startsWith("$currentUserNickname#")
+
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = if (isSelf) colorScheme.surfaceContainerHighest else colorScheme.surfaceContainerLow,
+                    contentColor = colorScheme.onSurface,
                     modifier = Modifier
                         .weight(1f)
                         .padding(end = endPad)
-                )
+                ) {
+                    // Create a custom layout that combines selectable text with clickable nickname areas
+                    MessageTextWithClickableNicknames(
+                        message = message,
+                        messages = messages,
+                        currentUserNickname = currentUserNickname,
+                        meshService = meshService,
+                        colorScheme = colorScheme,
+                        timeFormatter = timeFormatter,
+                        onNicknameClick = onNicknameClick,
+                        onMessageLongPress = onMessageLongPress,
+                        onCancelTransfer = onCancelTransfer,
+                        onImageClick = onImageClick,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                    )
+                }
             }
 
             // Delivery status for private messages (overlay, non-displacing)
